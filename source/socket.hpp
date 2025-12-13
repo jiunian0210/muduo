@@ -143,13 +143,13 @@ public:
     ssize_t Recv(void* buf, size_t len, int flags = 0)
     {
         // ssize_t recv(int sockfd, void *buf, size_t len, int flags);
-        ssize_t ret = recv(_skfd, buf, len, 0);
+        ssize_t ret = recv(_skfd, buf, len, flags);
         if(ret <= 0) // ret == 0 表示对端已经关闭，通过recv能判断对端关闭，将这种情况和其他重大错误一起判定为需要关闭连接的情况
         {
             // std::cout << errno << std::endl;
             // EAGAIN 表示当前socket的接收缓冲区没有数据了，非阻塞返回会有这个情况，但是ret仍然为负数，不会和连接关闭的返回值冲突
             if(errno == EINTR || errno == EAGAIN) return 0;
-            ERR_LOG("recv: %s", strerror(errno));
+            if(errno != 0) ERR_LOG("recv: %s", strerror(errno)); // 对端关闭=0也算成功，打印也没必要
             return -1;
         }
         DBG_LOG("recv successful.");

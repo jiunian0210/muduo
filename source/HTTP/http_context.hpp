@@ -143,6 +143,8 @@ class HttpContext
         if(_recv_stu != RECV_HTTP_BODY) return false;
         if(_request.content_length() == 0) { _recv_stu = RECV_HTTP_OVER; return true; } // 正文长度为0, 直接返回
         size_t len = _request.content_length() - _request._body.size();
+        // std::cout << buf.effective_read_area() << std::endl;
+        // std::cout << len << std::endl;
         if(buf.effective_read_area() >= len) // 缓冲区数据够
         {
             _request._body += buf.read_as_string(len);

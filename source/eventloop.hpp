@@ -61,13 +61,13 @@ class Eventloop
 
     void Read_Eventfd()
     {
-        uint64_t get;
+        uint64_t get = 0;
         ssize_t ret = read(_eventfd, &get, sizeof(get));
         if(ret < 0)
         {
-            ERR_LOG("read: %s", strerror(errno));
             if(errno == EAGAIN || errno == EINTR) return;
-            else abort();
+            ERR_LOG("read: %s", strerror(errno));
+            abort();
         }
     }
 
@@ -77,9 +77,9 @@ class Eventloop
         ssize_t ret = write(_eventfd, &in, sizeof(in));
         if(ret < 0)
         {
-            ERR_LOG("write: %s", strerror(errno));
             if(errno == EINTR) return;
-            else abort();
+            ERR_LOG("write: %s", strerror(errno));
+            abort();
         }
     }
 public:
@@ -172,7 +172,7 @@ void Channel::Update()
     return _el->EL_Update(this);
 }
 
-void TimerWheel::AddTimer(uint64_t timer_no, int timeout, TimerCallback tc)
+void TimerWheel::AddTimer(uint64_t timer_no, int timeout, const TimerCallback& tc)
 {
     // void AddTimerInLoop(uint64_t timer_no, int timeout, TimerCallback tc)
     return _el->Runinloop(std::bind(&TimerWheel::AddTimerInLoop, this, timer_no, timeout, tc));

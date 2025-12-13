@@ -4,8 +4,6 @@
 
 #include"log.hpp"
 
-#define NEW_LV 0
-
 #include<unordered_map>
 
 #include<string.h>

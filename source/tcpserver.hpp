@@ -31,7 +31,7 @@ class Tcpserver
 
     void Destory_Connection_In_Loop(const connect_ptr& con_ptr)
     {
-        std::cout << "erase" << std::endl;
+        // std::cout << "erase" << std::endl;
         int id = con_ptr->ID();
         auto it = _um.find(id);
         if(it != _um.end()) _um.erase(it);

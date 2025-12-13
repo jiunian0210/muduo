@@ -135,6 +135,7 @@ struct HttpRequest
         {
             if(_version == "HTTP/1.0") return true;
             else return false;
+            // return true;
         }
     }
 };

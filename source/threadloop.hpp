@@ -68,8 +68,7 @@ public:
     Eventloop* NextLoop()
     {
         if(_thread_num == 0) return _mainloop;
-        int ret = _next;
-        (++_next) %= _thread_num;
-        return _loop_arr[ret];
+        _next = (_next + 1) % _thread_num;
+        return _loop_arr[_next];
     }
 };

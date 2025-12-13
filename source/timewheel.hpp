@@ -46,11 +46,14 @@ public:
 
     ~Timer()
     {
-         
+        // std::cout << _timer_no << std::endl;
         if(_release_callback) _release_callback(); 
         // 一定要先进行relase，将任务记录消除，因为已经进入析构中途，此时认为任务已经没有了，智能指针已经销毁，
         // 如果任务callback中再次对任务记录进行访问，可能会访问一个正在析构的对象，会产生未定义行为
         if(_timer_callback && !_isconcel) _timer_callback();
+        // if (_isconcel == false) _timer_callback();
+        // else std::cout << "任务被取消，无法执行。" << std::endl;
+        // _release_callback(); 
     }
 };
 
@@ -76,7 +79,6 @@ class TimerWheel
 
     void Remove_Timer(uint64_t timer_no) // 移除任务记录
     {
-         
         auto pos = _timer_um.find(timer_no);
         if(pos != _timer_um.end()){ _timer_um.erase(pos); }
     }
@@ -101,28 +103,38 @@ class TimerWheel
         return timerfd;
     }
 
-    void Read_Timerfd()
+    int Read_Timerfd()
     {
-         
-        uint64_t tmp = 0;
-        ssize_t ret = read(_timerfd, &tmp, sizeof(tmp));
+        uint64_t times = 0;
+        ssize_t ret = read(_timerfd, &times, sizeof(times));
         if(ret < 0)
         {
             ERR_LOG("%s", strerror(errno));
-            return;
+            abort();
         }
-        run_ontime_task();
+        return times;
+    }
+
+    void run_ontime_task()
+    {
+        _tick = (_tick + 1) % _capcity; // 取模
+        _timer_arr[_tick].clear(); // 指针走到哪清空哪的数组
+    }
+
+    void OnTime()
+    {
+        int times = Read_Timerfd();
+        for(int i = 0; i < times; ++i)
+            run_ontime_task();
     }
 
     void AddTimerInLoop(uint64_t timer_no, int timeout, TimerCallback tc)
     {
-         
         if(timeout == 0)
         {
             tc();
             return;
         }
-
         SharedTimer timer(new Timer(timer_no, timeout, tc)); // 利用智能指针的引用计数自动析构来自动调用任务处理
         if(!timer)
         {
@@ -138,17 +150,16 @@ class TimerWheel
 
     void RefreshTimerInLoop(uint64_t timer_no)
     {
-         
         auto pos = _timer_um.find(timer_no);
         if(pos == _timer_um.end()){ return; } // 没找到要刷新的事件
 
-        int to = pos->second.lock()->Get_Timeout();
-        _timer_arr[(_tick + to) % _capcity].push_back(SharedTimer(pos->second)); // 记得取模
+        SharedTimer st = pos->second.lock();
+        int to = st->Get_Timeout();
+        _timer_arr[(_tick + to) % _capcity].push_back(st); // 记得取模
     }
 
     void CancelTimerInLoop(uint64_t timer_no)
     {
-         
         auto pos = _timer_um.find(timer_no);
         if(pos == _timer_um.end())
         {
@@ -156,6 +167,7 @@ class TimerWheel
             return;
         }
         SharedTimer st = pos->second.lock();
+        // std::cout << timer_no << std::endl;
         if(st) st->Cancel();
     }
 public:
@@ -168,27 +180,19 @@ public:
         _timerfd_cl(new Channel(_timerfd, _el))
     {
          
-        _timerfd_cl->Set_Read_Callback(std::bind(&TimerWheel::Read_Timerfd, this));
+        _timerfd_cl->Set_Read_Callback(std::bind(&TimerWheel::OnTime, this));
         _timerfd_cl->Set_Read_Able();
     }
 
-    void AddTimer(uint64_t timer_no, int timeout, TimerCallback tc);
+    void AddTimer(uint64_t timer_no, int timeout, const TimerCallback& tc);
 
     void RefreshTimer(uint64_t timer_no);
 
     void CancelTimer(uint64_t timer_no);
 
-    void run_ontime_task()
-    {
-         
-        _tick = (_tick + 1) % _capcity; // 取模
-        _timer_arr[_tick].clear(); // 指针走到哪清空哪的数组
-    }
-
     // !!!线程不安全
     bool HasTimer(uint64_t timer_no)
     {
-         
         auto it = _timer_um.find(timer_no);
         if(it != _timer_um.end()) return true;
         else return false;

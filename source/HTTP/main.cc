@@ -77,11 +77,6 @@ void test_is_valid_path()
     std::cout << Util::is_valid_path("./..") << std::endl;
 }
 
-void get_func(HttpRequest& req, HttpResponse& resp)
-{
-
-}
-
 void test_HttpContext()
 {
     HttpContext hc;
@@ -93,11 +88,31 @@ void test_HttpContext()
     req.PRINT();
 }
 
+// void test_HttpServer()
+// {
+//     HttpServer hs(9091, 20);
+//     hs.SetBaseDir("./WWWROOT");
+//     hs.SetThreadCount(0);
+//     // hs.set_timeout(20);
+//     hs.Listen();
+// }
+
+void PutFile(HttpRequest &req, HttpResponse& rsp) 
+{
+    std::cout << "PUT" << std::endl;
+    std::string pathname = "./HELLO.txt";
+    Buffer buf;
+    std::cout << req._body.size() << std::endl;
+    buf.write_string(req._body);
+    Util::write_file(pathname, buf);
+}
+
 void test_HttpServer()
 {
     HttpServer hs;
     hs.set_root_dir("./WWWROOT");
-    hs.set_thread_num(1);
+    hs.PUT("/hello.txt", PutFile);
+    hs.set_thread_num(10);
     hs.set_timeout(20);
     hs.Start();
 }
@@ -116,5 +131,9 @@ int main()
     // test_is_valid_path();
     // test_HttpContext();
     test_HttpServer();
+    // std::regex reg("/hello.txt");
+    // std::string str("/hello.txt");
+    // std::smatch _matches;
+    // std::cout << std::regex_match(str, _matches, reg) << std::endl;
     return 0;
 }

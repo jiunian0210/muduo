@@ -64,23 +64,22 @@ public:
 
     void Handle_Event()
     {
-        if((_revents & EPOLLIN) || (_revents & EPOLLRDHUP) || (_revents & EPOLLPRI))
+        if((_revents & EPOLLIN) || (_revents & EPOLLRDHUP) || (_revents & EPOLLPRI)) // 四个if分支都可能会触发连接关闭，一次只能进一个，防止多次关闭
         {
             if(_read_callback) _read_callback();
         }
-        
         if(_revents & EPOLLOUT)
         {
             if(_write_callback) _write_callback();
         }
         else if(_revents & EPOLLERR)
         {
-            std::cout << 33 << std::endl;
+            // std::cout << 33 << std::endl;
             if(_error_callback) _error_callback();
         }
         else if(_revents & EPOLLHUP)
         {
-            std::cout << 22 << std::endl;
+            // std::cout << 22 << std::endl;
             if(_close_callback) _close_callback();
         }
 

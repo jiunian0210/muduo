@@ -29,7 +29,7 @@ int main()
     sk.create_client_link(9091, "127.0.0.1");
     sk.reuse_address_port();
     char buf[1024] = {0};
-    std::string str("GET / HTTP/1.1\r\nConnection: keep-alive\r\nContent-Length: 0\r\n\r\n");
+    std::string str("GET / HTTP/1.1\r\n\r\n");
     // getline(std::cin, str);
     // if(str == "quit") break;
     while(1)
@@ -42,7 +42,7 @@ int main()
         if(ret < 0) { std::cout << "link is over, quit." << std::endl; }
         buf[ret] = 0;
         std::cout << buf << std::endl;
-        sleep(3);
+        // sleep(3);
         return 0;
     }
     return 0;
