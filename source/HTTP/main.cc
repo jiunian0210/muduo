@@ -8,6 +8,8 @@
 
 #include"http_server.hpp"
 
+#include"Daemon.hpp"
+
 void test_str_split()
 {
     std::string str = "thxc++13355553430c++0210c++c++c++0721";
@@ -130,6 +132,7 @@ int main()
     // test_is_regular();
     // test_is_valid_path();
     // test_HttpContext();
+    Daemon();
     test_HttpServer();
     // std::regex reg("/hello.txt");
     // std::string str("/hello.txt");
