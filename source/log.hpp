@@ -3,7 +3,7 @@
 #define INF 0
 #define DBG 1
 #define ERR 2
-#define NEW_LV 2
+#define NEW_LV 3
 
 #define LOG(LV, format, ...)\
     do{\
